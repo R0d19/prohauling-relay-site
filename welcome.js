@@ -1,5 +1,31 @@
 var CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/prohauling-relay/kffhjamcojjcihbnakfehcogdcdknheb';
 
+// Reject obvious test/placeholder/disposable emails AFTER the format check, so
+// junk signups (test@test.com, mailinator, etc.) don't pollute the trial list
+// with leads that only bounce. Domain OR local-part match = blocked.
+function isJunkEmail(email) {
+  var e = (email || '').toLowerCase().trim();
+  var at = e.indexOf('@');
+  if (at < 0) return true;
+  var local = e.slice(0, at);
+  var domain = e.slice(at + 1);
+  var badDomains = [
+    'test.com','test.test','test.org','test.net','example.com','example.net',
+    'example.org','example.edu','domain.com','yourdomain.com','mydomain.com',
+    'sample.com','fake.com','faker.com','notreal.com','nomail.com','localhost',
+    'invalid','asdf.com','qwerty.com',
+    'mailinator.com','guerrillamail.com','guerrillamail.info','grr.la',
+    '10minutemail.com','tempmail.com','temp-mail.org','tempmail.dev','yopmail.com',
+    'throwawaymail.com','trashmail.com','getnada.com','sharklasers.com','maildrop.cc',
+    'dispostable.com','fakeinbox.com','mintemail.com','mohmal.com','emailondeck.com',
+    'spam4.me','tmpmail.org','moakt.com','mailnesia.com'
+  ];
+  if (badDomains.indexOf(domain) !== -1) return true;
+  var badLocals = ['test','testing','test123','asdf','asdfasdf','qwerty','example','fake','nobody','none','xxx','aaa','aaaa'];
+  if (badLocals.indexOf(local) !== -1) return true;
+  return false;
+}
+
 function submitWelcomeTrial(lang) {
   var emailEl  = document.getElementById('tw-email-' + lang);
   var btnEl    = document.getElementById('tw-btn-' + lang);
@@ -12,6 +38,14 @@ function submitWelcomeTrial(lang) {
     errEl.textContent = lang === 'es'
       ? 'Por favor ingresa un correo válido.'
       : 'Please enter a valid email address.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if (isJunkEmail(email)) {
+    errEl.textContent = lang === 'es'
+      ? 'Por favor usa un correo real para activar tu prueba.'
+      : 'Please use a real email address to activate your trial.';
     errEl.style.display = 'block';
     return;
   }

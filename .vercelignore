@@ -1,0 +1,5 @@
+# Never deploy local data files to the public web root.
+# trial-signups.csv contains prospect email addresses + drip state and must
+# stay off the live site (it was previously served publicly at /trial-signups.csv).
+trial-signups.csv
+*.csv

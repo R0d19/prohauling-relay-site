@@ -1,5 +1,30 @@
 var CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/prohauling-relay/kffhjamcojjcihbnakfehcogdcdknheb';
 
+// Reject obvious test/placeholder/disposable emails AFTER the format check, so
+// junk signups don't pollute the trial list with leads that only bounce.
+function isJunkEmail(email) {
+  var e = (email || '').toLowerCase().trim();
+  var at = e.indexOf('@');
+  if (at < 0) return true;
+  var local = e.slice(0, at);
+  var domain = e.slice(at + 1);
+  var badDomains = [
+    'test.com','test.test','test.org','test.net','example.com','example.net',
+    'example.org','example.edu','domain.com','yourdomain.com','mydomain.com',
+    'sample.com','fake.com','faker.com','notreal.com','nomail.com','localhost',
+    'invalid','asdf.com','qwerty.com',
+    'mailinator.com','guerrillamail.com','guerrillamail.info','grr.la',
+    '10minutemail.com','tempmail.com','temp-mail.org','tempmail.dev','yopmail.com',
+    'throwawaymail.com','trashmail.com','getnada.com','sharklasers.com','maildrop.cc',
+    'dispostable.com','fakeinbox.com','mintemail.com','mohmal.com','emailondeck.com',
+    'spam4.me','tmpmail.org','moakt.com','mailnesia.com'
+  ];
+  if (badDomains.indexOf(domain) !== -1) return true;
+  var badLocals = ['test','testing','test123','asdf','asdfasdf','qwerty','example','fake','nobody','none','xxx','aaa','aaaa'];
+  if (badLocals.indexOf(local) !== -1) return true;
+  return false;
+}
+
 function goToStore() {
   window.open(CHROME_STORE_URL, '_blank');
 }
@@ -23,6 +48,10 @@ function submitTrial() {
 
   if (!email || !re.test(email)) {
     if (errEl) { errEl.textContent = 'Please enter a valid email.'; errEl.style.display = 'block'; }
+    return;
+  }
+  if (isJunkEmail(email)) {
+    if (errEl) { errEl.textContent = 'Please use a real email address.'; errEl.style.display = 'block'; }
     return;
   }
   if (errEl) errEl.style.display = 'none';
